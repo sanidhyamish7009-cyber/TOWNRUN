@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TownRun · One evening route</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">T</span><span>TownRun<small>Jadcherla to campus</small></span></div>
+    <div class="top-right"><span id="clock"></span><span id="identity"></span><button id="logout" class="ghost hidden">Sign out</button></div>
+  </header>
+  <main>
+    <section id="auth" class="auth-layout">
+      <div class="intro">
+        <div class="eyebrow">ONE EVENING ROUTE</div>
+        <h1>Get the town to campus.</h1>
+        <p>Send your grocery list by <strong class="grocery-cutoff-label">5 PM</strong>. Reserve a food pickup slot and upload restaurant bills by <strong class="food-cutoff-label">6 PM</strong>. Shops claim items once; the rider collects groceries from 6 PM and food from 7 PM.</p>
+        <div class="timeline"><span><span class="grocery-cutoff-label">5 PM</span><br><b>Grocery cutoff</b></span><span>6 PM<br><b>Grocery pickup</b></span><span>7 PM<br><b>Food pickup</b></span><span>9 PM<br><b>Delivery target</b></span></div>
+      </div>
+      <div class="panel auth-card">
+        <div class="switch"><button id="show-login" class="selected">Sign in</button><button id="show-register">Student sign up</button></div>
+        <form id="login-form" class="stack">
+          <label>Email<input name="email" type="email" required autocomplete="username"></label>
+          <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+          <button class="primary">Sign in</button>
+          <p class="hint">Shop accounts are created by the operator.</p>
+        </form>
+        <form id="register-form" class="stack hidden">
+          <label>Name<input name="name" required minlength="2"></label>
+          <label>Phone<input name="phone" required minlength="7"></label>
+          <label>Email<input name="email" type="email" required></label>
+          <label>Password<input name="password" type="password" required minlength="10"></label>
+          <button class="primary">Create student account</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="student" class="hidden">
+      <div class="section-head"><div><div class="eyebrow">STUDENT PORTAL</div><h1>Send a request</h1></div><p>One basket can involve several shops. One food delivery ID can contain bills from several restaurants.</p></div>
+      <div class="tabs"><button data-tab="grocery" class="active">Groceries · by <span class="grocery-cutoff-label">5 PM</span></button><button data-tab="food">Food pickup · by <span class="food-cutoff-label">6 PM</span></button><button data-tab="orders">My deliveries</button></div>
+      <section id="tab-grocery" class="tab-body">
+        <div class="panel">
+          <h2>Grocery basket</h2><p class="hint">Shops see unclaimed item lines at <span class="grocery-cutoff-label">5 PM</span>. Once a shop claims a line, it disappears from other shops.</p>
+          <form id="grocery-form" class="stack">
+            <label>Agreed campus meeting spot<input name="meeting_spot" placeholder="e.g. main hostel entrance" required minlength="3"></label>
+            <div id="grocery-lines"></div>
+            <button type="button" id="add-line" class="secondary">+ Add item</button>
+            <div class="fee-note">Delivery: ₹30 for the first 1 kg, then ₹10 per started extra 1 kg, capped at ₹150 for the whole basket. Weight shown before pickup is an estimate.</div>
+            <button class="primary">Submit grocery basket</button>
+          </form>
+        </div>
+      </section>
+      <section id="tab-food" class="tab-body hidden">
+        <div class="panel">
+          <h2>Reserve a food pickup</h2><p class="hint">Reserve before paying the restaurants. Pay them directly, then upload every bill under the same delivery ID by <span class="food-cutoff-label">6 PM</span>.</p>
+          <form id="food-form" class="inline-form"><label>Agreed campus meeting spot<input name="meeting_spot" required minlength="3" placeholder="One meeting spot for the group"></label><button class="primary">Reserve slot</button></form>
+          <div class="fee-note">One delivery fee across restaurants: ₹30 for the first 2 kg combined, +₹10 per started extra 2 kg, capped at ₹80.</div>
+        </div>
+        <div class="panel top-gap"><h2>Upload a restaurant bill</h2>
+          <form id="bill-form" class="grid-form">
+            <label>Food delivery ID<select name="delivery_id" required></select></label>
+            <label>Restaurant<select name="shop_id" required></select></label>
+            <label>Restaurant order number<input name="order_ref" required minlength="2"></label>
+            <label>Estimated food weight in grams<input name="estimated_grams" type="number" min="1" max="100000" required value="500"></label>
+            <label class="full">Bill photo (JPG, PNG or WebP, under 2 MB)<input name="file" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+            <button class="primary">Upload bill to delivery ID</button>
+          </form>
+        </div>
+      </section>
+      <section id="tab-orders" class="tab-body hidden"><div class="panel"><h2>My deliveries</h2><div id="order-list" class="list"></div></div></section>
+    </section>
+
+    <section id="vendor" class="hidden">
+      <div class="section-head"><div><div class="eyebrow">SHOP PORTAL</div><h1 id="vendor-title">Claim what you can supply</h1></div><p id="vendor-subtitle">Grocery claims are open only from 5 to 6 PM IST.</p></div>
+      <div class="panel"><div class="panel-head"><h2>Available to claim</h2><button id="refresh-vendor" class="secondary">Refresh</button></div><div id="vendor-open" class="list"></div></div>
+      <div class="panel top-gap"><h2>Locked to your shop</h2><div id="vendor-mine" class="list"></div></div>
+    </section>
+
+    <section id="operator" class="hidden">
+      <div class="section-head"><div><div class="eyebrow">PRIVATE ADMIN VIEW</div><h1>Run the whole route</h1></div><p>Set cutoffs, check claims, manage exceptions and track manual settlement. Student details stay private from vendors.</p></div>
+      <div class="date-bar"><label>Service date<input id="ops-date" type="date"></label><button id="refresh-manifest" class="secondary">Load date</button></div>
+      <div id="ops-metrics" class="metrics"></div>
+      <div class="operator-grid">
+        <div class="panel"><div class="panel-head"><h2>Route manifest</h2><span id="route-count" class="hint"></span></div><div id="manifest" class="list"></div></div>
+        <div class="side-stack">
+        <div class="panel"><h2>Daily cutoffs and slots</h2><p class="hint">India Standard Time. Grocery claims run from its cutoff until 6 PM. Food pickup starts at 7 PM. Existing bookings keep their service date.</p>
+          <form id="settings-form" class="stack">
+            <label>Grocery order cutoff<input name="grocery_cutoff" type="time" required></label>
+            <label>Food order and bill cutoff<input name="food_cutoff" type="time" required></label>
+            <label>One-route delivery slots<input name="capacity" type="number" min="1" max="1000" required></label>
+            <button class="primary">Save this date's settings</button>
+          </form>
+        </div>
+        <div class="panel"><h2>Correct a grocery claim</h2><p class="hint">Use an item ID from the manifest. Select a shop to assign it, or leave shop blank to release it. Every correction is logged.</p>
+          <form id="override-form" class="stack">
+            <label>Item ID<input name="item_id" type="number" min="1" required></label>
+            <label>Assign to shop<select name="shop_id"><option value="">Release to open queue</option></select></label>
+            <label>Item price ₹ (when assigning)<input name="price_rupees" type="number" min="0" step="0.01"></label>
+            <label>Actual grams (when assigning)<input name="actual_grams" type="number" min="1"></label>
+            <label>Reason<input name="reason" required minlength="5" placeholder="e.g. shop cannot supply"></label>
+            <button class="secondary">Save correction</button>
+          </form>
+        </div>
+        <div class="panel"><h2>Onboard a shop</h2><form id="shop-form" class="stack">
+          <label>Shop name<input name="name" required></label>
+          <label>Type<select name="kind"><option value="grocery">Grocery</option><option value="restaurant">Restaurant</option></select></label>
+          <label>Owner name<input name="vendor_name" required></label>
+          <label>Owner email<input name="vendor_email" type="email" required></label>
+          <label>Owner phone<input name="vendor_phone" required minlength="7"></label>
+          <label>Owner password<input name="vendor_password" type="password" required minlength="10"></label>
+          <button class="primary">Create shop login</button>
+        </form></div>
+        <div class="panel"><div class="panel-head"><h2>Recent activity</h2><button id="refresh-activity" class="secondary">Refresh</button></div><div id="activity" class="activity-list"></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="toast" role="status" aria-live="polite" class="toast hidden"></div>
+  <footer>TownRun pilot · Times use India Standard Time · The 9 PM delivery target needs a loaded route test.</footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>
